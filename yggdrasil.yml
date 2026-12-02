@@ -11,6 +11,6 @@ checks:
     run: ci/test.sh
     archive: "artifacts/coverage/**"     # the coverage report
   docker:                                # the container image can still be built (ci/docker.sh)
-    image: docker:29.7.2-cli@sha256:3f4743208d2338c934d7b8bcfbe1bb54c0b2355c510ad5e0f31c0c4a54bd704e
+    image: docker:29.10.1-cli@sha256:4e60c31615e83523afbb59773b25d055c0da9edcd5f80a4c6a6eebad49de1a25
     run: ci/docker.sh
     docker: true                         # the CI engine's socket: the image is built by it
