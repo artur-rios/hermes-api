@@ -16,6 +16,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   3.11.0. Hermes reads its settings from the environment and loads no `.env` file, and serves no OpenAPI document, so
   neither changes how it runs. The HTTP API is unchanged.
 
+### Security
+
+- `Microsoft.Bcl.Cryptography`, which `ArturRios.Jwt` brings in through `Microsoft.IdentityModel.Tokens`, is pinned to
+  10.0.16: the 10.0.2 they resolve carries GHSA-jhxf-6qff-p2jg (a denial of service), and NuGet's audit failed the
+  restore with `NU1903`.
+
 ## [1.1.0] - 2026-11-10
 
 ### Added
