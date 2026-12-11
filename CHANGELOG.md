@@ -18,9 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
-- `Microsoft.Bcl.Cryptography`, which `ArturRios.Jwt` brings in through `Microsoft.IdentityModel.Tokens`, is pinned to
-  10.0.16: the 10.0.2 they resolve carries GHSA-jhxf-6qff-p2jg (a denial of service), and NuGet's audit failed the
-  restore with `NU1903`.
+- GHSA-jhxf-6qff-p2jg (a denial of service in `Microsoft.Bcl.Cryptography` up to 10.0.15, which failed NuGet's
+  restore audit with `NU1903`): `ArturRios.Util.WebApi` 6.0.2 → 6.0.3, which brings `ArturRios.Jwt` 1.5.1, and,
+  test-only, `ArturRios.Util.Test` 6.1.2 → 6.1.3. They require the fixed 10.0.16 themselves, in place of the 10.0.2
+  that `Microsoft.IdentityModel.Tokens` asks for, so no pin is needed.
 
 ## [1.1.0] - 2026-11-10
 
