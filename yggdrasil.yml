@@ -7,10 +7,21 @@
 
 checks:
   test:                                  # restore, build, unit and functional tests, the coverage floor (ci/test.sh)
-    image: mcr.microsoft.com/dotnet/sdk:10.0.402@sha256:747cbade5bfd918a175ac32f8f1d931edec2c7d0d5397a3de72eaef1ac1f66d2
+    image: mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:046c6df62a10abcd536338aeefa0aba0faa63d028f35250e50ef62feb2a034db
     run: ci/test.sh
     archive: "artifacts/coverage/**"     # the coverage report
   docker:                                # the container image can still be built (ci/docker.sh)
-    image: docker:29.7.2-cli@sha256:3f4743208d2338c934d7b8bcfbe1bb54c0b2355c510ad5e0f31c0c4a54bd704e
+    image: docker:29.10.1-cli@sha256:4e60c31615e83523afbb59773b25d055c0da9edcd5f80a4c6a6eebad49de1a25
     run: ci/docker.sh
     docker: true                         # the CI engine's socket: the image is built by it
+    # Only what the image build reads besides the source files. A source-only change compiles what `test` already
+    # compiled, in the same Release configuration, so it is left to `test`; the develop deploy still builds the image.
+    # The project files are here because the Dockerfile copies the Web API's by name for its restore layer.
+    paths:                               # the Dockerfile, its context, and the files it copies besides the sources
+      - "Dockerfile"
+      - ".dockerignore"
+      - "ci/docker.sh"
+      - "Directory.Build.shared.props"
+      - "Directory.Packages.props"
+      - "src/Directory.Build.props"
+      - "src/**/*.csproj"

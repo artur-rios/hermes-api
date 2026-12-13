@@ -7,6 +7,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-13
+
+### Changed
+
+- The `ArturRios.*` packages are on their newest releases: `ArturRios.Util.WebApi` 5.2.0 → 6.0.0,
+  `ArturRios.Messaging` 1.5.0 → 1.5.1, `ArturRios.Util` 2.2.0 → 2.2.1 and, test-only, `ArturRios.Util.Test` 5.0.1 →
+  6.0.0. `ArturRios.Util.WebApi` 6.0.0 brings `ArturRios.Configuration` 2.0.0, which no longer lets a `.env` file
+  override an environment variable the process already has, and `Swashbuckle.AspNetCore` 11.0.1 on `Microsoft.OpenApi`
+  3.11.0. Hermes reads its settings from the environment and loads no `.env` file, and serves no OpenAPI document, so
+  neither changes how it runs. The HTTP API is unchanged.
+
+### Security
+
+- GHSA-jhxf-6qff-p2jg (a denial of service in `Microsoft.Bcl.Cryptography` up to 10.0.15, which failed NuGet's
+  restore audit with `NU1903`): `ArturRios.Util.WebApi` 6.0.2 → 6.0.3, which brings `ArturRios.Jwt` 1.5.1, and,
+  test-only, `ArturRios.Util.Test` 6.1.2 → 6.1.3. They require the fixed 10.0.16 themselves, in place of the 10.0.2
+  that `Microsoft.IdentityModel.Tokens` asks for, so no pin is needed.
+
 ## [1.1.0] - 2026-11-10
 
 ### Added
