@@ -81,7 +81,8 @@ public sealed class SendEmailHandler(
             await ownerAlert.SendAsync(client);
         }
 
-        var message = new EmailMessage(to, request.Subject!, request.Body!) {
+        var message = new EmailMessage(to, request.Subject!, request.Body!)
+        {
             From = Mailbox.WithDisplayName(sender, request.SenderName?.Trim()),
             ReplyTo = request.ReplyTo
         };
