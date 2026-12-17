@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A client may list other senders besides its default one (`HERMES_CLIENTS__<n>__SENDERS__<i>`), each checked at
+  startup like `SENDER`. A request may name one of them as `sender` and give a display name as `senderName`; any other
+  address is refused with 400 "This client may not send from this address." (UC-07).
+- `GET /api/senders` answers a client, with its key, the addresses it may send from.
+
 ## [1.1.1] - 2026-12-13
 
 ### Changed
