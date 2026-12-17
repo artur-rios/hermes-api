@@ -44,6 +44,7 @@ graph LR
     subgraph "Integrations"
         UC04[UC-04: Send a contact message]
         UC05[UC-05: Deliver Heimdall's email through Hermes]
+        UC07[UC-07: Send from another of the client's senders]
     end
 
     CLIENT --> UC01
@@ -51,6 +52,7 @@ graph LR
     UC03 --> OWNER
     VISITOR --> UC04
     HEIMDALL --> UC05
+    HEIMDALL --> UC07
 ```
 
 ---
@@ -80,7 +82,8 @@ graph LR
 4. The system checks the recipient against the client's policy.
 5. The system checks that the client is within its per-minute and per-day limits, and counts the
    message.
-6. The system sends the plain text message through Mailgun, from the client's sender.
+6. The system sends the plain text message through Mailgun, from the client's sender, or from another of
+   its senders when the request names one (UC-07).
 7. Mailgun accepts the message.
 8. The system answers 202.
 

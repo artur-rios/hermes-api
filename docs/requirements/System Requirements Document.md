@@ -117,8 +117,8 @@ graph LR
 
 | ID | Requirement |
 | --- | --- |
-| FR-PO-01 | The system shall send every message from the sender configured for the calling client. |
-| FR-PO-02 | The system shall not accept a sender in a request. |
+| FR-PO-01 | The system shall send every message from one of the calling client's configured senders: its default `SENDER`, or another of its `SENDERS` that the request names (FR-SN-01, FR-SN-02). |
+| FR-PO-02 | The system shall not send from an address the request gives unless it is one of the calling client's configured senders; a request can choose among them, never add one (FR-SN-02). |
 | FR-PO-03 | The system shall check every recipient against the calling client's recipient policy before sending. |
 | FR-PO-04 | The system shall answer 403 and send nothing when the policy does not permit the recipient. |
 | FR-PO-05 | The system shall support a recipient policy that is a fixed list of addresses. |
