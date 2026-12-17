@@ -7,6 +7,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-17
+
+### Upgrading
+
+- Hermes now refuses to start when a client's `SENDERS` lists an address twice, or repeats its `SENDER`: check each
+  client's `HERMES_CLIENTS__<n>__SENDERS__<i>` before deploying.
+
+### Fixed
+
+- `senderName` also refuses invisible formatting characters, such as a bidirectional override, a zero-width space,
+  a byte order mark or a line or paragraph separator, with `400` "senderName must not hold control or invisible
+  formatting characters or any of \" < > @ \\.".
+- A client's `SENDERS` listing an address twice, or repeating `SENDER`'s, stops startup with "SENDERS lists an
+  address more than once, or repeats SENDER's.", instead of being accepted.
+- `GET /api/senders` answers each sender's display name unquoted and unescaped.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

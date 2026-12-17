@@ -56,6 +56,42 @@ public static class Mailbox
     }
 
     /// <summary>
+    /// The display name of a configured sender, unquoted and unescaped (<c>"Ann \"The\" Bee" &lt;a@x.com&gt;</c> gives
+    /// <c>Ann "The" Bee</c>), or <see langword="null"/> when it has none or is not exactly one mailbox. The name is what
+    /// comes before the bracketed address, so a quoted local part holding <c>&lt;</c> does not cut it short.
+    /// </summary>
+    public static string? DisplayNameOfSender(string? value)
+    {
+        var address = AddressOfSender(value);
+
+        if (address is null || string.Equals(value, address, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var displayName = value![..^$"<{address}>".Length].TrimEnd();
+
+        if (displayName.Length >= 2 && displayName[0] == '"' && displayName[^1] == '"')
+        {
+            var unescaped = new StringBuilder(displayName.Length);
+
+            for (var i = 1; i < displayName.Length - 1; i++)
+            {
+                if (displayName[i] == '\\' && i + 1 < displayName.Length - 1)
+                {
+                    i++;
+                }
+
+                unescaped.Append(displayName[i]);
+            }
+
+            displayName = unescaped.ToString().Trim();
+        }
+
+        return displayName.Length == 0 ? null : displayName;
+    }
+
+    /// <summary>
     /// <paramref name="sender"/> with <paramref name="name"/> as its display name (FR-SN-04): <c>"name" &lt;address&gt;</c>,
     /// or <paramref name="sender"/> unchanged when there is no name. <paramref name="sender"/> is a configured sender,
     /// and <paramref name="name"/> has passed the request's rules, so neither needs escaping.

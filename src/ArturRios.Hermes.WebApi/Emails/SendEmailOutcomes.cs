@@ -18,6 +18,7 @@ public static class SendEmailOutcomes
         [TooLarge] = StatusCodes.Status413PayloadTooLarge,
         [Unauthorized] = StatusCodes.Status401Unauthorized,
         [RecipientNotPermitted] = StatusCodes.Status403Forbidden,
+        [SenderNotPermitted] = StatusCodes.Status400BadRequest,
         [LimitReached] = StatusCodes.Status429TooManyRequests,
         [DeliveryFailed] = StatusCodes.Status502BadGateway,
     };

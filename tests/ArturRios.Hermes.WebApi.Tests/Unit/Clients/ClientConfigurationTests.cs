@@ -836,4 +836,25 @@ public class ClientConfigurationTests
         // Then
         Assert.Equal("Client <client@mg.example.com>", sender);
     }
+
+    [UnitTheory]
+    [InlineData("Moneta <moneta@mg.example.com>", "Other <MONETA@mg.example.com>")]
+    [InlineData("Client again <client@mg.example.com>", null)]
+    public void GivenOneAddressConfiguredTwice_WhenLoading_ThenItRefusesNamingTheClientAndSenders(string first,
+        string? second)
+    {
+        // Given: the default sender is client@mg.example.com.
+        var settings = new ClientSettings().Client(0, "personal-page").Set(0, "SENDERS:0", first);
+        if (second is not null)
+        {
+            settings.Set(0, "SENDERS:1", second);
+        }
+
+        // When
+        var message = Refusal(settings);
+
+        // Then
+        Assert.Contains("Client 'personal-page'", message);
+        Assert.Contains("SENDERS lists an address more than once, or repeats SENDER's.", message);
+    }
 }
