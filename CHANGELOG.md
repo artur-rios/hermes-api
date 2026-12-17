@@ -7,17 +7,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Upgrading
+
+- Hermes now refuses to start when a client's `SENDERS` lists an address twice, or repeats its `SENDER`: check each
+  client's `HERMES_CLIENTS__<n>__SENDERS__<i>` before deploying.
+
+### Fixed
+
+- `senderName` also refuses invisible formatting characters, such as a bidirectional override, a zero-width space,
+  a byte order mark or a line or paragraph separator, with `400` "senderName must not hold control or invisible
+  formatting characters or any of \" < > @ \\.".
+- A client's `SENDERS` listing an address twice, or repeating `SENDER`'s, stops startup with "SENDERS lists an
+  address more than once, or repeats SENDER's.", instead of being accepted.
+- `GET /api/senders` answers each sender's display name unquoted and unescaped.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added
 
 - A client may list other senders besides its default one (`HERMES_CLIENTS__<n>__SENDERS__<i>`), each checked at
-  startup like `SENDER`; an address listed twice, or repeating `SENDER`'s, stops startup. A request may name one of
-  them as `sender` and give a display name as `senderName` (1 to 64 characters, with no control or invisible
-  formatting character, such as a bidirectional override or a zero-width space, and none of `" < > @ \`); any other
+  startup like `SENDER`. A request may name one of them as `sender` and give a display name as `senderName`; any other
   address is refused with 400 "This client may not send from this address." (UC-07).
-- `GET /api/senders` answers a client, with its key, the addresses it may send from and their display names, unquoted
-  and unescaped.
+- `GET /api/senders` answers a client, with its key, the addresses it may send from.
 
 ## [1.1.1] - 2026-12-13
 
