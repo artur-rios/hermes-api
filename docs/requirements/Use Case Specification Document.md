@@ -277,7 +277,7 @@ describes; every other email goes out from Heimdall's default sender.
 | ID | Condition | Outcome |
 | --- | --- | --- |
 | AF-01 | The address is not one of the client's senders. | The system answers 400 "This client may not send from this address.", sends nothing and counts nothing. |
-| AF-02 | `senderName` is blank, longer than 64 characters, or holds a control character or any of `" < > @ \`. | The system answers 400 with the field's error, sends nothing and counts nothing. |
+| AF-02 | `senderName` is blank, longer than 64 characters, or holds a control or invisible formatting character or any of `" < > @ \`. | The system answers 400 with the field's error, sends nothing and counts nothing. |
 | AF-03 | `sender` is not one valid address. | The system answers 400 with the field's error, sends nothing and counts nothing. |
 | AF-04 | Only `senderName` is given. | The message goes out from the default sender's address with that name. |
 | AF-05 | `GET /api/senders` without a key, or with one that matches no active key. | The system answers 401. |

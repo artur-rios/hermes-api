@@ -43,6 +43,8 @@ coverage is reported but not gated.
 | Configuration checks | Unit | `tests/ArturRios.Hermes.WebApi.Tests/Unit` |
 | Owner alert | Unit | `tests/ArturRios.Hermes.WebApi.Tests/Unit` |
 | `POST /api/emails` | Functional | `tests/ArturRios.Hermes.WebApi.Tests/Functional` |
+| `GET /api/senders` | Functional | `tests/ArturRios.Hermes.WebApi.Tests/Functional` |
+| Senders' addresses and display names | Unit | `tests/ArturRios.Hermes.WebApi.Tests/Unit` |
 | `/healthcheck` | Functional | `tests/ArturRios.Hermes.WebApi.Tests/Functional` |
 | Personal page `/api/contact` route | Unit, with Vitest | The personal page's repository |
 | Heimdall's Hermes `IEmailService` | Unit and functional | The Heimdall API's repository, under its own Testing Specification |

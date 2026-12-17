@@ -12,9 +12,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - A client may list other senders besides its default one (`HERMES_CLIENTS__<n>__SENDERS__<i>`), each checked at
-  startup like `SENDER`. A request may name one of them as `sender` and give a display name as `senderName`; any other
+  startup like `SENDER`; an address listed twice, or repeating `SENDER`'s, stops startup. A request may name one of
+  them as `sender` and give a display name as `senderName` (1 to 64 characters, with no control or invisible
+  formatting character, such as a bidirectional override or a zero-width space, and none of `" < > @ \`); any other
   address is refused with 400 "This client may not send from this address." (UC-07).
-- `GET /api/senders` answers a client, with its key, the addresses it may send from.
+- `GET /api/senders` answers a client, with its key, the addresses it may send from and their display names, unquoted
+  and unescaped.
 
 ## [1.1.1] - 2026-12-13
 
