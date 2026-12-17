@@ -10,10 +10,10 @@ namespace ArturRios.Hermes.WebApi.Emails;
 public sealed record SendEmailResult(DataOutput<string?> Output, int? RetryAfterSeconds = null);
 
 /// <summary>
-/// Handles one send, with each check cheaper than or a precondition for the next: the key, the fields, the recipient,
-/// the limits, the owner's alert when this message uses up the day, then delivery. Only a request that reaches
+/// Handles one send, with each check cheaper than or a precondition for the next: the key, the fields, the sender, the
+/// recipient, the limits, the owner's alert when this message uses up the day, then delivery. Only a request that reaches
 /// delivery uses up quota. Logs carry the client and a
-/// pseudonymous reference to the recipient, and never a subject, a body or an address.
+/// pseudonymous reference to the recipient, and never a subject, a body, an address or a sender name.
 /// </summary>
 public sealed class SendEmailHandler(
     ClientAuthenticator authenticator,
@@ -46,6 +46,15 @@ public sealed class SendEmailHandler(
             return new SendEmailResult(DataOutput<string?>.New.WithErrors(validation.Errors.Select(error => error.ErrorMessage)));
         }
 
+        var sender = request.Sender is null ? client.Sender : client.SenderFor(request.Sender);
+
+        if (sender is null)
+        {
+            logger.LogWarning("Client {ClientId} may not send from the address it named", client.Id);
+
+            return Failure(SendEmailOutcomes.SenderNotPermitted);
+        }
+
         var to = request.To!;
         var recipientReference = Mailbox.Reference(to);
 
@@ -72,7 +81,10 @@ public sealed class SendEmailHandler(
             await ownerAlert.SendAsync(client);
         }
 
-        var message = new EmailMessage(to, request.Subject!, request.Body!) { From = client.Sender, ReplyTo = request.ReplyTo };
+        var message = new EmailMessage(to, request.Subject!, request.Body!) {
+            From = Mailbox.WithDisplayName(sender, request.SenderName?.Trim()),
+            ReplyTo = request.ReplyTo
+        };
 
         if (!await DeliverAsync(message, cancellationToken))
         {

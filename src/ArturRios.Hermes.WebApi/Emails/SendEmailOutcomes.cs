@@ -8,6 +8,7 @@ public static class SendEmailOutcomes
     public const string Unauthorized = "The API key is missing or is not active.";
     public const string InvalidBody = "The request body is not a valid send request.";
     public const string RecipientNotPermitted = "This client may not send to that recipient.";
+    public const string SenderNotPermitted = "This client may not send from this address.";
     public const string LimitReached = "This client has reached a sending limit.";
     public const string DeliveryFailed = "The message could not be delivered.";
 

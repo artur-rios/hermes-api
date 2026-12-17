@@ -308,20 +308,6 @@ public class SendEmailTests
     }
 
     [FunctionalFact]
-    public async Task GivenASenderInTheRequest_WhenSending_ThenAnswers400AndSendsNothing()
-    {
-        // Given
-        using var api = Api();
-
-        // When
-        var response = await api.SendAsync(new { to = Recipient, subject = "Subject", body = "Body", sender = "x@example.com" }, Key);
-
-        // Then
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Empty(api.Sent);
-    }
-
-    [FunctionalFact]
     public async Task GivenAClientIdentifierInTheRequest_WhenSending_ThenAnswers400()
     {
         // Given
@@ -575,5 +561,106 @@ public class SendEmailTests
 
             return false;
         }
+    }
+    private static ClientSettings WithMoneta(string perMinute = "5") =>
+        Settings(perMinute).Set(0, "SENDERS:0", "Moneta <moneta@mg.example.com>");
+
+    private static object SendingAs(string? sender, string? senderName = null) =>
+        new { to = Recipient, subject = "Subject", body = "Body", sender, senderName };
+
+    [FunctionalFact]
+    public async Task GivenAListedSender_WhenSending_ThenMailgunReceivesItFromThatSender()
+    {
+        // Given
+        using var api = Api(WithMoneta());
+
+        // When
+        var response = await api.SendAsync(SendingAs("moneta@mg.example.com"), Key);
+
+        // Then
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Equal("Moneta <moneta@mg.example.com>", Assert.Single(api.Sent).From);
+    }
+
+    [FunctionalFact]
+    public async Task GivenAListedSenderInAnotherCase_WhenSending_ThenTheConfiguredSpellingIsUsed()
+    {
+        // Given
+        using var api = Api(WithMoneta());
+
+        // When
+        await api.SendAsync(SendingAs("MONETA@MG.EXAMPLE.COM"), Key);
+
+        // Then
+        Assert.Equal("Moneta <moneta@mg.example.com>", Assert.Single(api.Sent).From);
+    }
+
+    [FunctionalFact]
+    public async Task GivenTheDefaultSendersAddress_WhenSending_ThenItIsAccepted()
+    {
+        // Given
+        using var api = Api(WithMoneta());
+
+        // When
+        var response = await api.SendAsync(SendingAs("client@mg.example.com"), Key);
+
+        // Then
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Equal("Client <client@mg.example.com>", Assert.Single(api.Sent).From);
+    }
+
+    [FunctionalFact]
+    public async Task GivenASenderName_WhenSending_ThenItReplacesTheConfiguredName()
+    {
+        // Given
+        using var api = Api(WithMoneta());
+
+        // When
+        await api.SendAsync(SendingAs("moneta@mg.example.com", "  Moneta Billing "), Key);
+
+        // Then
+        Assert.Equal("\"Moneta Billing\" <moneta@mg.example.com>", Assert.Single(api.Sent).From);
+    }
+
+    [FunctionalFact]
+    public async Task GivenOnlyASenderName_WhenSending_ThenTheDefaultAddressCarriesIt()
+    {
+        // Given
+        using var api = Api(WithMoneta());
+
+        // When
+        await api.SendAsync(SendingAs(null, "Moneta"), Key);
+
+        // Then
+        Assert.Equal("\"Moneta\" <client@mg.example.com>", Assert.Single(api.Sent).From);
+    }
+
+    [FunctionalFact]
+    public async Task GivenAnUnlistedSender_WhenSending_ThenAnswers400AndSendsNothing()
+    {
+        // Given
+        using var api = Api(WithMoneta());
+
+        // When
+        var response = await api.SendAsync(SendingAs("other@mg.example.com"), Key);
+
+        // Then
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["This client may not send from this address."], await ErrorsOf(response));
+        Assert.Empty(api.Sent);
+    }
+
+    [FunctionalFact]
+    public async Task GivenAnUnlistedSender_WhenSendingAtTheMinuteLimit_ThenNoQuotaIsUsed()
+    {
+        // Given
+        using var api = Api(WithMoneta(perMinute: "1"));
+        await api.SendAsync(SendingAs("other@mg.example.com"), Key);
+
+        // When
+        var response = await api.SendAsync(SendingAs("moneta@mg.example.com"), Key);
+
+        // Then
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
     }
 }

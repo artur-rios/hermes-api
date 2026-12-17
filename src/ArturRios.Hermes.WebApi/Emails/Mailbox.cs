@@ -56,6 +56,14 @@ public static class Mailbox
     }
 
     /// <summary>
+    /// <paramref name="sender"/> with <paramref name="name"/> as its display name (FR-SN-04): <c>"name" &lt;address&gt;</c>,
+    /// or <paramref name="sender"/> unchanged when there is no name. <paramref name="sender"/> is a configured sender,
+    /// and <paramref name="name"/> has passed the request's rules, so neither needs escaping.
+    /// </summary>
+    public static string WithDisplayName(string sender, string? name) =>
+        name is null ? sender : $"\"{name}\" <{AddressOfSender(sender)}>";
+
+    /// <summary>
     /// How logs refer to a recipient: the first twelve hexadecimal characters of the SHA-256 of the trimmed, lower-cased
     /// address, the same reference ArturRios.Messaging logs.
     /// </summary>
