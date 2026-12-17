@@ -9,7 +9,8 @@ preconditions, postconditions, main flows, and alternative/exception flows.
 
 UC-04 and UC-05 are delivered in the personal page's and Heimdall's own repositories. UC-06, the
 health check, is specified in the
-[Operations & Infrastructure Document](Operations%20%26%20Infrastructure%20Document.md).
+[Operations & Infrastructure Document](Operations%20%26%20Infrastructure%20Document.md). UC-07 follows UC-05
+here.
 
 ### 1.2 Actors
 
@@ -234,6 +235,51 @@ graph LR
 | AF-04 | The Hermes settings are absent, outside production. | Heimdall uses its logging senders. |
 | AF-05 | The Hermes settings are absent, in production. | Heimdall refuses to start. |
 
+An email Heimdall sends to a person of a scope that chose its own sender goes out from that sender, as UC-07
+describes; every other email goes out from Heimdall's default sender.
+
+---
+
+### UC-07: Send from another of the client's senders
+
+| Field | Value |
+| --- | --- |
+| **ID** | UC-07 |
+| **Name** | Send from another of the client's senders |
+| **Actors** | Client, Mailgun |
+| **Description** | Lets a client send an email from one of the addresses its configuration lists besides its default sender, with a display name of its choice, and read which addresses it may use. |
+| **Preconditions** | The client is configured, holds an active key, and its configuration lists the address in `SENDERS`, or the address is its default sender's. |
+| **Postconditions** | Mailgun has accepted the message from the chosen address and name; nothing else differs from UC-01. |
+| **Requirements** | FR-SN-01 through FR-SN-08, FR-CF-02, FR-CF-08, FR-CF-11 |
+
+**Main Flow**
+
+1. The client sends `POST /api/emails` as in UC-01, with `sender`, one of its addresses, and optionally
+   `senderName`.
+2. The system identifies the client and validates the fields, as in UC-01.
+3. The system finds the address among the client's senders, comparing case-insensitively.
+4. The system checks the recipient and the limits, and counts the message, as in UC-01.
+5. The system sends the message from the chosen address, with `senderName` as its display name, or else the
+   display name configured with that address.
+6. The system answers 202.
+
+**Second Flow — Read the senders**
+
+1. The client sends `GET /api/senders` with its key.
+2. The system answers 200 with the client's addresses, its default sender first, each with its configured
+   display name. It counts nothing.
+
+**Alternative Flows**
+
+| ID | Condition | Outcome |
+| --- | --- | --- |
+| AF-01 | The address is not one of the client's senders. | The system answers 400 "This client may not send from this address.", sends nothing and counts nothing. |
+| AF-02 | `senderName` is blank, longer than 64 characters, or holds a control character or any of `" < > @ \`. | The system answers 400 with the field's error, sends nothing and counts nothing. |
+| AF-03 | `sender` is not one valid address. | The system answers 400 with the field's error, sends nothing and counts nothing. |
+| AF-04 | Only `senderName` is given. | The message goes out from the default sender's address with that name. |
+| AF-05 | `GET /api/senders` without a key, or with one that matches no active key. | The system answers 401. |
+| AF-06 | Any other condition of UC-01. | As UC-01 says. |
+
 ---
 
 ## 3. Use Case — Requirements Traceability
@@ -245,6 +291,7 @@ graph LR
 | UC-03: Alert the owner at the daily limit | FR-AL-01 through FR-AL-05 |
 | UC-04: Send a contact message | FR-PP-01 through FR-PP-17 |
 | UC-05: Deliver Heimdall's email through Hermes | FR-HE-01 through FR-HE-14 |
+| UC-07: Send from another of the client's senders | FR-SN-01 through FR-SN-08, FR-CF-02, FR-CF-08, FR-CF-11 |
 
 ---
 

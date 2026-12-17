@@ -145,16 +145,16 @@ graph LR
 | ID | Requirement |
 | --- | --- |
 | FR-CF-01 | The system shall read its clients from environment configuration at startup. |
-| FR-CF-02 | The system shall require every client to define an identifier, a sender, a recipient policy and both limits. |
+| FR-CF-02 | The system shall require every client to define an identifier, a sender, a recipient policy and both limits, and shall let it list other senders it may use (`SENDERS`). |
 | FR-CF-03 | The system shall require every client to have one or two active keys. |
 | FR-CF-04 | The system shall hold API keys only as SHA-256 hashes. |
 | FR-CF-05 | The system shall refuse to start when a client's configuration is invalid. |
 | FR-CF-06 | The system shall refuse to start when two clients share an identifier. |
 | FR-CF-07 | The system shall refuse to start when one key hash belongs to two clients. |
-| FR-CF-08 | The system shall refuse to start, when Mailgun is configured, if a client's sender is not on the Mailgun domain. |
+| FR-CF-08 | The system shall refuse to start, when Mailgun is configured, if a client's sender or any of its listed senders is not on the Mailgun domain, and shall refuse to start when a listed sender is not one address with an optional display name. |
 | FR-CF-09 | The system shall refuse to start in production when Mailgun is not configured. |
 | FR-CF-10 | The system shall refuse to start in production when no alert address is configured. |
-| FR-CF-11 | The system shall have no endpoint that reads or changes its configuration. |
+| FR-CF-11 | The system shall have no endpoint that reads or changes its configuration, except `GET /api/senders`, which answers a client its own senders and nothing else (FR-SN-07). |
 | FR-CF-12 | The system shall apply a configuration change only after a redeploy. |
 
 ### 3.6 Owner Alerts
@@ -208,6 +208,19 @@ graph LR
 | FR-HE-13 | The `heimdall-signals` client shall have a `fixed` recipient policy listing only the security alert address. |
 | FR-HE-14 | The `heimdall-signals` client shall be limited to 5 messages per minute and 200 per day. |
 
+### 3.9 Senders
+
+| ID | Requirement |
+| --- | --- |
+| FR-SN-01 | The system shall accept an optional `sender` on a send request: one valid address. |
+| FR-SN-02 | The system shall send a message whose request names `sender` from that address only when it is the address of the client's sender or of one of its listed senders, compared case-insensitively, and shall otherwise answer 400 "This client may not send from this address.", send nothing and count nothing. |
+| FR-SN-03 | The system shall accept an optional `senderName` on a send request: trimmed, 1 to 64 characters, with no control character and none of `" < > @ \`. |
+| FR-SN-04 | The system shall send from `"<senderName>" <address>` when `senderName` is given, and otherwise from the chosen address with the display name configured with it, if any. |
+| FR-SN-05 | The system shall send from the client's sender's address when a request gives `senderName` without `sender`. |
+| FR-SN-06 | The system shall never write `sender` or `senderName` to its logs. |
+| FR-SN-07 | The system shall answer `GET /api/senders` with the calling client's senders, its default sender first and then its listed senders in order, each as an address and its configured display name, and with no other client's. |
+| FR-SN-08 | The system shall count no message and use no limit for `GET /api/senders`, and shall answer 401 without a valid key. |
+
 ---
 
 ## 4. Data Model
@@ -231,6 +244,7 @@ erDiagram
     CLIENT {
         string id
         string sender
+        list senders
         string recipientPolicy
         int limitPerMinute
         int limitPerDay
@@ -254,6 +268,7 @@ erDiagram
 | Id | string | Required, unique | Short name of the client. |
 | KeyHashes | list of string | One or two, each unique across clients | SHA-256 hashes of the active keys. |
 | Sender | string | Required, on the Mailgun domain | Address, with an optional display name. |
+| Senders | list of string | Optional, each on the Mailgun domain | Other addresses the client may send from, each with an optional display name (FR-SN-02). |
 | RecipientPolicy | string | Required, `fixed` or `any` | Who the client may send to. |
 | AllowedRecipients | list of string | At least one when the policy is `fixed` | Permitted addresses. |
 | LimitPerMinute | integer | Required, greater than zero | Messages per fixed minute. |
@@ -267,6 +282,8 @@ erDiagram
 | Subject | string | Required, up to 200 characters | The subject line. |
 | Body | string | Required, up to 10,000 characters | Plain text body. |
 | ReplyTo | string | Optional, one valid address | Where replies go. |
+| Sender | string | Optional, one valid address, one of the client's senders | The address to send from (FR-SN-02). |
+| SenderName | string | Optional, 1 to 64 characters, no control character, none of `" < > @ \` | The display name to send with (FR-SN-04). |
 
 ### 4.4 Usage Counter Fields
 
@@ -285,13 +302,15 @@ erDiagram
 | Method | Path | Description | Requirement |
 | --- | --- | --- | --- |
 | POST | `/api/emails` | Send one email. | FR-EM-01 |
+| GET | `/api/senders` | The calling client's senders. | FR-SN-07 |
 
 ### 5.2 Responses
 
 | Status | Meaning | Requirement |
 | --- | --- | --- |
+| 200 | The client's senders (`GET /api/senders`). | FR-SN-07 |
 | 202 | Mailgun accepted the message. | FR-EM-16 |
-| 400 | The request failed validation. | FR-EM-10 |
+| 400 | The request failed validation, or named a sender the client may not use. | FR-EM-10, FR-SN-02 |
 | 401 | The API key is missing or matches no active key. | FR-AU-02, FR-AU-03 |
 | 403 | The recipient policy does not permit the recipient. | FR-PO-04 |
 | 413 | The request body is larger than 64 KB. | NFR-02 |
@@ -323,6 +342,8 @@ its behavior.
 | Operation | Client | Owner | Anyone else |
 | --- | --- | --- | --- |
 | Send an email | ⚠️ with its key, within its policy and limits | ❌ | ❌ |
+| Choose a sender among its own | ⚠️ with its key | ❌ | ❌ |
+| Read its own senders | ⚠️ with its key | ❌ | ❌ |
 | Add, change or remove a client | ❌ | ✅ through the environment file | ❌ |
 | Replace a key | ❌ | ✅ through the environment file | ❌ |
 | Read past message content | ❌ | ❌ | ❌ |
@@ -375,6 +396,7 @@ and redeploying, and there is no soft delete or history.
 | F-06 Owner alerts | FR-AL-01 through FR-AL-05 |
 | F-07 Personal page integration | FR-PP-01 through FR-PP-17 |
 | F-08 Heimdall integration | FR-HE-01 through FR-HE-14 |
+| F-09 Listed senders | FR-SN-01 through FR-SN-08 |
 
 | Area | Code |
 | --- | --- |
@@ -386,6 +408,7 @@ and redeploying, and there is no soft delete or history.
 | Owner Alerts | AL |
 | Personal Page Integration | PP |
 | Heimdall Integration | HE |
+| Senders | SN |
 
 | Business Rule | Realized by |
 | --- | --- |
