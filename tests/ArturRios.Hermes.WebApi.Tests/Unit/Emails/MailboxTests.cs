@@ -104,4 +104,23 @@ public class MailboxTests
         // Then
         Assert.Equal("mg.example.com", domain);
     }
+    [UnitFact]
+    public void GivenASenderWithADisplayName_WhenGivingItAnotherName_ThenOnlyTheAddressIsKept()
+    {
+        // When
+        var sender = Mailbox.WithDisplayName("Moneta <m@x.com>", "New");
+
+        // Then
+        Assert.Equal("\"New\" <m@x.com>", sender);
+    }
+
+    [UnitFact]
+    public void GivenNoName_WhenGivingASenderADisplayName_ThenTheSenderIsUnchanged()
+    {
+        // When
+        var sender = Mailbox.WithDisplayName("Moneta <m@x.com>", null);
+
+        // Then
+        Assert.Equal("Moneta <m@x.com>", sender);
+    }
 }

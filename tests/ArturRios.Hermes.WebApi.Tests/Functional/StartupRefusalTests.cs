@@ -51,4 +51,29 @@ public class StartupRefusalTests
         Assert.Contains("MAILGUN_DOMAIN", console.Text);
         Assert.Contains("HERMES_ALERT_TO", console.Text);
     }
+    [FunctionalFact]
+    public async Task GivenASendersEntryOffTheMailgunDomain_WhenTheApplicationStarts_ThenItExitsNamingTheDomain()
+    {
+        // Given
+        using var environment = new EnvironmentVariables(
+            (EnvironmentVariable, "local"),
+            ("MAILGUN_API_KEY", "key"),
+            ("MAILGUN_DOMAIN", "mg.example.com"),
+            (InvalidClientVariable, "personal-page"),
+            ("HERMES_CLIENTS__0__KEYHASHES__0", ClientSettings.KeyHash()),
+            ("HERMES_CLIENTS__0__SENDER", "Client <client@mg.example.com>"),
+            ("HERMES_CLIENTS__0__SENDERS__0", "moneta@other.example.com"),
+            ("HERMES_CLIENTS__0__RECIPIENTPOLICY", "any"),
+            ("HERMES_CLIENTS__0__LIMITPERMINUTE", "5"),
+            ("HERMES_CLIENTS__0__LIMITPERDAY", "50"));
+        using var console = new ConsoleCapture();
+
+        // When
+        var exitCode = await RunMain();
+
+        // Then
+        Assert.Equal(1, exitCode);
+        Assert.Contains("personal-page", console.Text);
+        Assert.Contains("SENDERS holds an address not on the Mailgun domain mg.example.com.", console.Text);
+    }
 }

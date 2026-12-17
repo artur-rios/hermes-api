@@ -30,7 +30,7 @@ Out of scope:
 | --- | --- |
 | **Client** | A project allowed to call Hermes, such as the personal page or Heimdall. |
 | **API key** | The secret a client authenticates with. Hermes keeps only its hash. |
-| **Sender** | The address, with an optional display name, that a client's email goes out from. |
+| **Sender** | The address, with an optional display name, that a client's email goes out from: its default one, or another its configuration lists. |
 | **Recipient policy** | Who a client may send to: a fixed list of addresses, or anyone. |
 | **Limit** | How many messages a client may send in one minute and in one day. |
 | **Usage counter** | How much of its limits a client has used in the current windows. |
@@ -114,6 +114,7 @@ C4Context
 | F-06 | Owner alerts | Emails the owner when a client reaches its daily limit. |
 | F-07 | Personal page integration | Lets visitors send a message directly from the site through a protected public route. |
 | F-08 | Heimdall integration | Moves all of Heimdall's email onto Hermes without changing its content or failure handling. |
+| F-09 | Listed senders | Lets a client send from any address its configuration lists, with a display name of its choice, so a service that mails for several applications can send each one's email as that application. |
 
 ---
 

@@ -7,6 +7,9 @@ public sealed class SendEmailRequestValidator : AbstractValidator<SendEmailReque
 {
     public const int MaximumSubjectLength = 200;
     public const int MaximumBodyLength = 10_000;
+    public const int MaximumSenderNameLength = 64;
+
+    private static readonly char[] ForbiddenInSenderName = ['"', '<', '>', '@', '\\'];
 
     public SendEmailRequestValidator()
     {
@@ -29,5 +32,17 @@ public sealed class SendEmailRequestValidator : AbstractValidator<SendEmailReque
         RuleFor(request => request.ReplyTo)
             .Must(Mailbox.IsAddress).WithMessage("replyTo must be one valid e-mail address.")
             .When(request => request.ReplyTo is not null);
+
+        RuleFor(request => request.Sender)
+            .Must(Mailbox.IsAddress).WithMessage("sender must be one valid e-mail address.")
+            .When(request => request.Sender is not null);
+
+        RuleFor(request => request.SenderName)
+            .Cascade(CascadeMode.Stop)
+            .Must(name => name!.Trim().Length is > 0 and <= MaximumSenderNameLength)
+            .WithMessage($"senderName must be 1 to {MaximumSenderNameLength} characters.")
+            .Must(name => !name!.Any(char.IsControl) && name!.IndexOfAny(ForbiddenInSenderName) < 0)
+            .WithMessage("senderName must not hold control characters or any of \" < > @ \\.")
+            .When(request => request.SenderName is not null);
     }
 }

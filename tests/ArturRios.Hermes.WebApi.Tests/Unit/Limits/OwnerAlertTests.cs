@@ -12,7 +12,7 @@ public class OwnerAlertTests
 {
     private const string AlertAddress = "alerts@example.com";
 
-    private static readonly Client Client = new("personal-page", ["hash"], "page@example.com", RecipientPolicy.Any, 5, 50);
+    private static readonly Client Client = new("personal-page", ["hash"], "page@example.com", RecipientPolicy.Any, 5, 50, ["page@example.com"]);
 
     private readonly Mock<IEmailService> _email = new();
 

@@ -56,6 +56,7 @@ public class Program
         HealthEndpoint.Map(app);
 
         SendEmailEndpoint.Map(app);
+        SendersEndpoint.Map(app);
 
         return app;
     }

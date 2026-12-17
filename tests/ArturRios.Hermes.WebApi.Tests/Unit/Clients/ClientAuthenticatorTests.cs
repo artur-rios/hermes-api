@@ -16,7 +16,7 @@ public class ClientAuthenticatorTests
     private static string Hash(string key) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
 
     private static Client ClientWith(string id, params string[] hashes) =>
-        new(id, hashes, "client@example.com", RecipientPolicy.Any, 5, 50);
+        new(id, hashes, "client@example.com", RecipientPolicy.Any, 5, 50, ["client@example.com"]);
 
     private ClientAuthenticator Authenticator() =>
         new(new ClientDirectory([ClientWith("first", Hash(_firstKey), Hash(_secondKey)), ClientWith("other", Hash("other-key"))]));

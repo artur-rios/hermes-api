@@ -736,4 +736,104 @@ public class ClientConfigurationTests
             CultureInfo.CurrentCulture = previous;
         }
     }
+    [UnitFact]
+    public void GivenSendersListed_WhenLoading_ThenSendersHoldsTheDefaultFirstThenTheList()
+    {
+        // Given
+        var settings = new ClientSettings().Client(0, "personal-page")
+            .Set(0, "SENDERS:0", "Moneta <moneta@mg.example.com>")
+            .Set(0, "SENDERS:1", "fortuna@mg.example.com");
+
+        // When
+        var client = Assert.Single(Load(settings).Clients);
+
+        // Then
+        Assert.Equal(["Client <client@mg.example.com>", "Moneta <moneta@mg.example.com>", "fortuna@mg.example.com"],
+            client.Senders);
+    }
+
+    [UnitFact]
+    public void GivenNoSenders_WhenLoading_ThenSendersHoldsOnlyTheDefault()
+    {
+        // Given
+        var settings = new ClientSettings().Client(0, "personal-page");
+
+        // When
+        var client = Assert.Single(Load(settings).Clients);
+
+        // Then
+        Assert.Equal(["Client <client@mg.example.com>"], client.Senders);
+    }
+
+    [UnitFact]
+    public void GivenASendersEntryThatIsNotOneMailbox_WhenLoading_ThenItRefusesNamingTheClientAndSenders()
+    {
+        // Given
+        var settings = new ClientSettings().Client(0, "personal-page").Set(0, "SENDERS:0", "a@x.com, b@x.com");
+
+        // When
+        var message = Refusal(settings);
+
+        // Then
+        Assert.Contains("Client 'personal-page'", message);
+        Assert.Contains("SENDERS holds a value that is not one e-mail address, optionally with a display name.", message);
+    }
+
+    [UnitFact]
+    public void GivenMailgunAndASendersEntryOffItsDomain_WhenLoading_ThenTheRefusalNamesTheDomain()
+    {
+        // Given
+        var settings = new ClientSettings().Client(0, "personal-page")
+            .Set(0, "SENDERS:0", "Moneta <moneta@other.example.com>").WithMailgun();
+
+        // When
+        var message = Refusal(settings);
+
+        // Then
+        Assert.Contains("Client 'personal-page'", message);
+        Assert.Contains("SENDERS holds an address not on the Mailgun domain mg.example.com.", message);
+    }
+
+    [UnitFact]
+    public void GivenMailgunAndSendersOnItsDomain_WhenLoading_ThenTheyAreAccepted()
+    {
+        // Given
+        var settings = new ClientSettings().Client(0, "personal-page")
+            .Set(0, "SENDERS:0", "Moneta <moneta@MG.example.com>").WithMailgun();
+
+        // When
+        var client = Assert.Single(Load(settings).Clients);
+
+        // Then
+        Assert.Equal(2, client.Senders.Count);
+    }
+
+    [UnitFact]
+    public void GivenAListedAddressInAnotherCase_WhenFindingItsSender_ThenTheConfiguredSenderIsReturned()
+    {
+        // Given
+        var settings = new ClientSettings().Client(0, "personal-page").Set(0, "SENDERS:0", "Moneta <moneta@mg.example.com>");
+        var client = Assert.Single(Load(settings).Clients);
+
+        // When
+        var listed = client.SenderFor("MONETA@mg.example.com");
+        var unlisted = client.SenderFor("other@mg.example.com");
+
+        // Then
+        Assert.Equal("Moneta <moneta@mg.example.com>", listed);
+        Assert.Null(unlisted);
+    }
+
+    [UnitFact]
+    public void GivenTheDefaultSendersAddress_WhenFindingItsSender_ThenTheDefaultSenderIsReturned()
+    {
+        // Given
+        var client = Assert.Single(Load(new ClientSettings().Client(0, "personal-page")).Clients);
+
+        // When
+        var sender = client.SenderFor("client@mg.example.com");
+
+        // Then
+        Assert.Equal("Client <client@mg.example.com>", sender);
+    }
 }
