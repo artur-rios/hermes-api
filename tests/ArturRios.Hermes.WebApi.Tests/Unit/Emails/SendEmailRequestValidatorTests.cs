@@ -217,4 +217,72 @@ public class SendEmailRequestValidatorTests
         // Then
         Assert.DoesNotContain(result.Errors, error => error.ErrorMessage.Contains(Sensitive));
     }
+    private const string SenderNameRule = "senderName must not hold control characters or any of \" < > @ \\.";
+
+    [UnitFact]
+    public void GivenASenderThatIsNotOneAddress_WhenValidated_ThenTheErrorNamesSender()
+    {
+        // When
+        var errors = Errors(Valid() with { Sender = "Moneta <moneta@mg.example.com>" });
+
+        // Then
+        Assert.Equal(["sender must be one valid e-mail address."], errors);
+    }
+
+    [UnitFact]
+    public void GivenASenderNameOf65Characters_WhenValidated_ThenTheErrorGivesTheLength()
+    {
+        // When
+        var errors = Errors(Valid() with { SenderName = new string('a', 65) });
+
+        // Then
+        Assert.Equal(["senderName must be 1 to 64 characters."], errors);
+    }
+
+    [UnitFact]
+    public void GivenASenderNameOf64CharactersPaddedWithSpaces_WhenValidated_ThenItPasses()
+    {
+        // When
+        var valid = IsValid(Valid() with { SenderName = "  " + new string('a', 64) + "  " });
+
+        // Then
+        Assert.True(valid);
+    }
+
+    [UnitFact]
+    public void GivenABlankSenderName_WhenValidated_ThenTheErrorGivesTheLength()
+    {
+        // When
+        var errors = Errors(Valid() with { SenderName = "   " });
+
+        // Then
+        Assert.Equal(["senderName must be 1 to 64 characters."], errors);
+    }
+
+    [UnitTheory]
+    [InlineData("Moneta\r\nBcc: x@y.z")]
+    [InlineData("Mon\teta")]
+    [InlineData("Mon<eta")]
+    [InlineData("Mon>eta")]
+    [InlineData("Mon\"eta")]
+    [InlineData("Mon@eta")]
+    [InlineData("Mon\\eta")]
+    public void GivenASenderNameWithAForbiddenCharacter_WhenValidated_ThenTheErrorNamesTheRule(string name)
+    {
+        // When
+        var errors = Errors(Valid() with { SenderName = name });
+
+        // Then
+        Assert.Equal([SenderNameRule], errors);
+    }
+
+    [UnitFact]
+    public void GivenAPlainSenderAndName_WhenValidated_ThenItPasses()
+    {
+        // When
+        var valid = IsValid(Valid() with { Sender = "moneta@mg.example.com", SenderName = "Moneta Billing" });
+
+        // Then
+        Assert.True(valid);
+    }
 }
