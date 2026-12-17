@@ -82,6 +82,18 @@ internal sealed class HermesApi : IDisposable
     public Task<HttpResponseMessage> GetAsync(string route) =>
         _factory.CreateClient(ClientOptions).GetAsync(route, TestContext.Current.CancellationToken);
 
+    public Task<HttpResponseMessage> GetAsync(string route, string? key)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, route);
+
+        if (key is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
+        }
+
+        return _factory.CreateClient(ClientOptions).SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
     public void Dispose() => _factory.Dispose();
 }
 

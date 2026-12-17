@@ -9,7 +9,7 @@ public class UsageCountersTests
     private readonly TestClock _clock = new(new DateTimeOffset(2026, 11, 8, 12, 0, 20, TimeSpan.Zero));
 
     private static Client ClientWith(int perMinute, int perDay, string id = "client") =>
-        new(id, ["hash"], "client@example.com", RecipientPolicy.Any, perMinute, perDay);
+        new(id, ["hash"], "client@example.com", RecipientPolicy.Any, perMinute, perDay, ["client@example.com"]);
 
     private UsageCounters Counters() => new(_clock.Provider);
 

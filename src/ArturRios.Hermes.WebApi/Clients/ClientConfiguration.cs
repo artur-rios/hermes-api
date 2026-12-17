@@ -105,13 +105,14 @@ public static class ClientConfiguration
 
         var keyHashes = ReadKeyHashes(section, Problem);
         var sender = ReadSender(section, mailgun, Problem);
+        var senders = ReadSenders(section, mailgun, Problem);
         var policy = ReadPolicy(section, Problem);
         var limitPerMinute = ReadLimit(section, "LIMITPERMINUTE", Problem);
         var limitPerDay = ReadLimit(section, "LIMITPERDAY", Problem);
 
         return problems.Count > countBefore
             ? null
-            : new Client(id!, keyHashes, sender!, policy!, limitPerMinute, limitPerDay);
+            : new Client(id!, keyHashes, sender!, policy!, limitPerMinute, limitPerDay, [sender!, .. senders]);
     }
 
     private static List<string> Values(IConfigurationSection section, string setting) =>
@@ -164,6 +165,28 @@ public static class ClientConfiguration
         }
 
         return sender;
+    }
+
+    /// <summary>The other senders a client may use (FR-CF-02), each checked as <c>SENDER</c> is (FR-CF-08).</summary>
+    private static List<string> ReadSenders(IConfigurationSection section, MailgunSettings mailgun, Action<string> problem)
+    {
+        var senders = Values(section, "SENDERS");
+        var addresses = senders.Select(Mailbox.AddressOfSender).ToList();
+
+        if (addresses.Any(address => address is null))
+        {
+            problem("SENDERS holds a value that is not one e-mail address, optionally with a display name.");
+
+            return [];
+        }
+
+        if (mailgun.IsConfigured && addresses.Any(address =>
+                !string.Equals(Mailbox.DomainOf(address!), mailgun.Domain, StringComparison.OrdinalIgnoreCase)))
+        {
+            problem($"SENDERS holds an address not on the Mailgun domain {mailgun.Domain}.");
+        }
+
+        return senders;
     }
 
     private static RecipientPolicy? ReadPolicy(IConfigurationSection section, Action<string> problem)

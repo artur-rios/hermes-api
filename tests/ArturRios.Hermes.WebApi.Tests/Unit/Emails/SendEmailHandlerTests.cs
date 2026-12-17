@@ -20,7 +20,8 @@ public class SendEmailHandlerTests
     private const string Recipient = "owner@example.com";
 
     private static readonly Client Client = new(
-        "personal-page", [HermesApi.HashOf(Key)], "Client <client@mg.example.com>", RecipientPolicy.Fixed([Recipient]), 5, 50);
+        "personal-page", [HermesApi.HashOf(Key)], "Client <client@mg.example.com>", RecipientPolicy.Fixed([Recipient]), 5, 50,
+        ["Client <client@mg.example.com>"]);
 
     private readonly Mock<IEmailService> _email = new();
     private readonly TestClock _clock = new(new DateTimeOffset(2026, 11, 8, 12, 0, 20, TimeSpan.Zero));

@@ -142,4 +142,35 @@ public class SendEmailLoggingTests
         await console.WaitForAsync(Mailbox.Reference(Recipient));
         AssertNoContentIn(console.Text);
     }
+    [FunctionalFact]
+    public async Task GivenASenderAndName_WhenSending_ThenNeitherIsLogged()
+    {
+        // Given
+        using var console = new ConsoleCapture();
+        using var api = new HermesApi(Settings().Set(0, "SENDERS:0", "Private <private-sender@mg.example.com>"));
+
+        // When
+        await api.SendAsync(new
+        {
+            to = Recipient,
+            subject = Subject,
+            body = Body,
+            sender = "private-sender@mg.example.com",
+            senderName = "A-very-private-name"
+        }, Key);
+        await api.SendAsync(new
+        {
+            to = Recipient,
+            subject = Subject,
+            body = Body,
+            sender = "unlisted-sender@mg.example.com",
+            senderName = "A-very-private-name"
+        }, Key);
+
+        // Then
+        await console.WaitForAsync(HermesApi.Route);
+        Assert.DoesNotContain("private-sender", console.Text);
+        Assert.DoesNotContain("unlisted-sender", console.Text);
+        Assert.DoesNotContain("A-very-private-name", console.Text);
+    }
 }
