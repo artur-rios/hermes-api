@@ -34,12 +34,6 @@ public static class SendersEndpoint
         return Results.Json(DataOutput<IReadOnlyList<SenderView>?>.New.WithData(senders).WithMessage(Listed));
     }
 
-    private static SenderView ViewOf(string sender)
-    {
-        var address = Mailbox.AddressOfSender(sender)!;
-        var bracket = sender.LastIndexOf('<');
-        var name = bracket < 0 ? null : sender[..bracket].Trim().Trim('"').Trim();
-
-        return new SenderView(address, string.IsNullOrEmpty(name) ? null : name);
-    }
+    private static SenderView ViewOf(string sender) =>
+        new(Mailbox.AddressOfSender(sender)!, Mailbox.DisplayNameOfSender(sender));
 }

@@ -123,4 +123,31 @@ public class MailboxTests
         // Then
         Assert.Equal("Moneta <m@x.com>", sender);
     }
+
+    [UnitTheory]
+    [InlineData("Moneta <moneta@mg.example.com>", "Moneta")]
+    [InlineData("\"Ann \\\"The\\\" Bee\" <a@mg.example.com>", "Ann \"The\" Bee")]
+    [InlineData("\"Smith, Ann\" <a@mg.example.com>", "Smith, Ann")]
+    [InlineData("Name <\"a<b\"@mg.example.com>", "Name")]
+    public void GivenASenderWithADisplayName_WhenItsNameIsRead_ThenItIsTheNameUnquoted(string sender, string name)
+    {
+        // When
+        var read = Mailbox.DisplayNameOfSender(sender);
+
+        // Then
+        Assert.Equal(name, read);
+    }
+
+    [UnitTheory]
+    [InlineData("moneta@mg.example.com")]
+    [InlineData("a@x.com, b@x.com")]
+    [InlineData(null)]
+    public void GivenASenderWithoutADisplayName_WhenItsNameIsRead_ThenThereIsNone(string? sender)
+    {
+        // When
+        var read = Mailbox.DisplayNameOfSender(sender);
+
+        // Then
+        Assert.Null(read);
+    }
 }

@@ -217,7 +217,8 @@ public class SendEmailRequestValidatorTests
         // Then
         Assert.DoesNotContain(result.Errors, error => error.ErrorMessage.Contains(Sensitive));
     }
-    private const string SenderNameRule = "senderName must not hold control characters or any of \" < > @ \\.";
+    private const string SenderNameRule =
+        "senderName must not hold control or invisible formatting characters or any of \" < > @ \\.";
 
     [UnitFact]
     public void GivenASenderThatIsNotOneAddress_WhenValidated_ThenTheErrorNamesSender()
@@ -284,5 +285,31 @@ public class SendEmailRequestValidatorTests
 
         // Then
         Assert.True(valid);
+    }
+
+    [UnitTheory]
+    [InlineData("Moneta\u202E")]
+    [InlineData("Mon\u200Beta")]
+    [InlineData("Moneta\u2028")]
+    [InlineData("Moneta\u2029")]
+    [InlineData("\uFEFFMoneta")]
+    public void GivenASenderNameWithAnInvisibleFormattingCharacter_WhenValidated_ThenItIsRefused(string name)
+    {
+        // When
+        var errors = Errors(Valid() with { SenderName = name });
+
+        // Then
+        Assert.Equal([SenderNameRule], errors);
+    }
+
+    [UnitFact]
+    public void GivenSenderNotPermitted_WhenMapped_ThenItIsAnExplicit400()
+    {
+        // When
+        var mapped = SendEmailOutcomes.StatusMap.TryGetValue(SendEmailOutcomes.SenderNotPermitted, out var status);
+
+        // Then
+        Assert.True(mapped);
+        Assert.Equal(400, status);
     }
 }

@@ -690,7 +690,7 @@ public class SendEmailTests
 
         // Then
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["senderName must not hold control characters or any of \" < > @ \\."], await ErrorsOf(response));
+        Assert.Equal(["senderName must not hold control or invisible formatting characters or any of \" < > @ \\."], await ErrorsOf(response));
         Assert.Empty(api.Sent);
     }
 }

@@ -106,6 +106,13 @@ public static class ClientConfiguration
         var keyHashes = ReadKeyHashes(section, Problem);
         var sender = ReadSender(section, mailgun, Problem);
         var senders = ReadSenders(section, mailgun, Problem);
+
+        // One address, one display name (FR-CF-02): a second entry for it would be a name nobody can choose.
+        if (sender is not null && new[] { sender }.Concat(senders)
+                .GroupBy(Mailbox.AddressOfSender, StringComparer.OrdinalIgnoreCase).Any(group => group.Count() > 1))
+        {
+            Problem("SENDERS lists an address more than once, or repeats SENDER's.");
+        }
         var policy = ReadPolicy(section, Problem);
         var limitPerMinute = ReadLimit(section, "LIMITPERMINUTE", Problem);
         var limitPerDay = ReadLimit(section, "LIMITPERDAY", Problem);

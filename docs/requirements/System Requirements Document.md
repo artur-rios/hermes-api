@@ -145,7 +145,7 @@ graph LR
 | ID | Requirement |
 | --- | --- |
 | FR-CF-01 | The system shall read its clients from environment configuration at startup. |
-| FR-CF-02 | The system shall require every client to define an identifier, a sender, a recipient policy and both limits, and shall let it list other senders it may use (`SENDERS`). |
+| FR-CF-02 | The system shall require every client to define an identifier, a sender, a recipient policy and both limits, and shall let it list other senders it may use (`SENDERS`), each address once among `SENDER` and `SENDERS`. |
 | FR-CF-03 | The system shall require every client to have one or two active keys. |
 | FR-CF-04 | The system shall hold API keys only as SHA-256 hashes. |
 | FR-CF-05 | The system shall refuse to start when a client's configuration is invalid. |
@@ -214,7 +214,7 @@ graph LR
 | --- | --- |
 | FR-SN-01 | The system shall accept an optional `sender` on a send request: one valid address. |
 | FR-SN-02 | The system shall send a message whose request names `sender` from that address only when it is the address of the client's sender or of one of its listed senders, compared case-insensitively, and shall otherwise answer 400 "This client may not send from this address.", send nothing and count nothing. |
-| FR-SN-03 | The system shall accept an optional `senderName` on a send request: trimmed, 1 to 64 characters, with no control character and none of `" < > @ \`. |
+| FR-SN-03 | The system shall accept an optional `senderName` on a send request: trimmed, 1 to 64 characters, with no control or invisible formatting character (a bidirectional override, a zero-width character, a byte order mark, a line or paragraph separator) and none of `" < > @ \`. |
 | FR-SN-04 | The system shall send from `"<senderName>" <address>` when `senderName` is given, and otherwise from the chosen address with the display name configured with it, if any. |
 | FR-SN-05 | The system shall send from the client's sender's address when a request gives `senderName` without `sender`. |
 | FR-SN-06 | The system shall never write `sender` or `senderName` to its logs. |
@@ -283,7 +283,7 @@ erDiagram
 | Body | string | Required, up to 10,000 characters | Plain text body. |
 | ReplyTo | string | Optional, one valid address | Where replies go. |
 | Sender | string | Optional, one valid address, one of the client's senders | The address to send from (FR-SN-02). |
-| SenderName | string | Optional, 1 to 64 characters, no control character, none of `" < > @ \` | The display name to send with (FR-SN-04). |
+| SenderName | string | Optional, 1 to 64 characters, no control or invisible formatting character, none of `" < > @ \` | The display name to send with (FR-SN-04). |
 
 ### 4.4 Usage Counter Fields
 
