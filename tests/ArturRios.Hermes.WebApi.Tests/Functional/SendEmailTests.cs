@@ -663,4 +663,34 @@ public class SendEmailTests
         // Then
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
     }
+
+    [FunctionalFact]
+    public async Task GivenASenderThatIsNotAnAddress_WhenSending_ThenAnswers400AndSendsNothing()
+    {
+        // Given
+        using var api = Api(WithMoneta());
+
+        // When
+        var response = await api.SendAsync(SendingAs("moneta"), Key);
+
+        // Then
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["sender must be one valid e-mail address."], await ErrorsOf(response));
+        Assert.Empty(api.Sent);
+    }
+
+    [FunctionalFact]
+    public async Task GivenASenderNameThatWouldAddAHeader_WhenSending_ThenAnswers400AndSendsNothing()
+    {
+        // Given
+        using var api = Api(WithMoneta());
+
+        // When
+        var response = await api.SendAsync(SendingAs("moneta@mg.example.com", "Moneta\r\nBcc: x@y.z"), Key);
+
+        // Then
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["senderName must not hold control characters or any of \" < > @ \\."], await ErrorsOf(response));
+        Assert.Empty(api.Sent);
+    }
 }
