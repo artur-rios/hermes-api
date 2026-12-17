@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- One use case = one branch = one issue = one pull request: issue "UC-06: Send from another of the client's senders" on Forgejo, branch `feature/uc-06-client-senders` from `develop`, one PR into `develop` (Development Workflow Document).
+- One use case = one branch = one issue = one pull request: issue "UC-07: Send from another of the client's senders" on Forgejo, branch `feature/uc-07-client-senders` from `develop`, one PR into `develop` (Development Workflow Document).
 - `sender` compares case-insensitively with the address of `SENDER` or of one of `SENDERS`; else 400 "This client may not send from this address."
 - `senderName`: trimmed; 1 to 64 characters; no control characters (CR, LF, tab, any `char.IsControl`) and none of `"<>@\`.
 - `From` is `"<name>" <address>` when a name applies, else the bare address. Without `senderName`, the display name configured with the chosen address applies, if any.
@@ -32,14 +32,14 @@
 
 ---
 
-### Task 1: Specify UC-06 and its requirements
+### Task 1: Specify UC-07 and its requirements
 
 **Files:**
-- Modify: `docs/requirements/Use Case Specification Document.md` (new UC-06 after UC-05; §3 traceability; UC-05's text)
+- Modify: `docs/requirements/Use Case Specification Document.md` (new UC-07 after UC-05; §3 traceability; UC-05's text)
 - Modify: `docs/requirements/System Requirements Document.md` (new §3.9 "Senders", FR-SN-01…FR-SN-08; FR-CF-02, FR-CF-08, FR-CF-11 amended; §4.2, §4.3 fields; §5.1 endpoint; §7 matrix; §9 traceability)
 - Modify: `docs/requirements/Testing Specification Document.md` if it lists cases per use case
 
-- [ ] **Step 1: Write UC-06 "Send from another of the client's senders"**: actor a client; main flow: the client sends with `sender` (and optionally `senderName`), Hermes checks the address against the client's senders, composes `From`, delivers as UC-01. Alternative flows: AF-01 address not listed → 400 "This client may not send from this address.", nothing sent, no quota; AF-02 invalid `senderName` → 400 with the field error; AF-03 `sender` not one valid address → 400; AF-04 `GET /api/senders` without a valid key → 401. Main flow 2: reading the list.
+- [ ] **Step 1: Write UC-07 "Send from another of the client's senders"**: actor a client; main flow: the client sends with `sender` (and optionally `senderName`), Hermes checks the address against the client's senders, composes `From`, delivers as UC-01. Alternative flows: AF-01 address not listed → 400 "This client may not send from this address.", nothing sent, no quota; AF-02 invalid `senderName` → 400 with the field error; AF-03 `sender` not one valid address → 400; AF-04 `GET /api/senders` without a valid key → 401. Main flow 2: reading the list.
 - [ ] **Step 2: Write FR-SN-01…08** (one line each): optional `sender`; must be a listed address (case-insensitive) else 400; optional `senderName` with the rules above; `From` composition; default name from configuration; neither logged; `GET /api/senders` answers the caller's list with display names, `SENDER` first; reading uses no quota. Amend FR-CF-02 (optional `SENDERS`), FR-CF-08 (every `SENDERS` entry too), FR-CF-11 ("…except `GET /api/senders`, which answers a client its own senders and nothing else"). UC-05: Heimdall may send a scope's sender (FR-SN).
 - [ ] **Step 3: Check links and traceability**
 
@@ -174,4 +174,4 @@ Expected: FAIL — `Client` has no `Senders` / `SenderFor`.
 - [ ] **Step 2: Run the whole check** — `ci/test.sh` (format, build, both suites, 90% coverage).
 Expected: exit 0, coverage ≥ 90%.
 - [ ] **Step 3: Commit** — `docs: document listed senders`
-- [ ] **Step 4: Push, open the PR into develop** referencing the UC-06 issue; wait for Jenkins; merge only per the owner's standing rules.
+- [ ] **Step 4: Push, open the PR into develop** referencing the UC-07 issue; wait for Jenkins; merge only per the owner's standing rules.
