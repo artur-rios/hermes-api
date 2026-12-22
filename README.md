@@ -72,7 +72,18 @@ KEY=$(openssl rand -hex 32)
 printf '%s' "$KEY" | sha256sum
 ```
 
-Give the key to the client, set the hash as `HERMES_CLIENTS__<n>__KEYHASHES__0`, and deploy.
+Give the key to the client, set the hash as `HERMES_CLIENTS__<n>__KEYHASHES__0`, and deploy. A new client also needs
+its `ID`, `SENDER`, `RECIPIENTPOLICY` and both limits, `LIMITPERMINUTE` and `LIMITPERDAY`; without one of them Hermes
+does not start:
+
+```bash
+HERMES_CLIENTS__<n>__ID=fortuna
+HERMES_CLIENTS__<n>__KEYHASHES__0=<the hash>
+HERMES_CLIENTS__<n>__SENDER=Fortuna <fortuna@mail.example.com>
+HERMES_CLIENTS__<n>__RECIPIENTPOLICY=any
+HERMES_CLIENTS__<n>__LIMITPERMINUTE=30
+HERMES_CLIENTS__<n>__LIMITPERDAY=500
+```
 
 A client sends from its `SENDER` unless a request names another of its senders. To let it send as more than one
 application, list the other addresses, each with an optional display name and on the Mailgun domain:

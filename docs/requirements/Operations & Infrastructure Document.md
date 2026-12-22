@@ -141,10 +141,16 @@ field per line.
 | `HERMES_CLIENTS__<n>__ID` | The client's short name. | No |
 | `HERMES_CLIENTS__<n>__KEYHASHES__<i>` | SHA-256 hash of an active key. One or two per client. | No, but keep private |
 | `HERMES_CLIENTS__<n>__SENDER` | The client's sender. | No |
+| `HERMES_CLIENTS__<n>__SENDERS__<i>` | Optional: another address the client may send from, with an optional display name. | No |
 | `HERMES_CLIENTS__<n>__RECIPIENTPOLICY` | `fixed` or `any`. | No |
 | `HERMES_CLIENTS__<n>__ALLOWEDRECIPIENTS__<i>` | A permitted address, for a `fixed` policy. | No |
-| `HERMES_CLIENTS__<n>__LIMITPERMINUTE` | Messages per fixed minute. | No |
-| `HERMES_CLIENTS__<n>__LIMITPERDAY` | Messages per UTC day. | No |
+| `HERMES_CLIENTS__<n>__LIMITPERMINUTE` | Required: messages per fixed minute, a whole number above zero. | No |
+| `HERMES_CLIENTS__<n>__LIMITPERDAY` | Required: messages per UTC day, a whole number above zero. | No |
+
+Every client needs its `ID`, at least one key hash, its `SENDER`, its `RECIPIENTPOLICY` and both limits. Hermes
+refuses to start, naming the client and the setting, when one is missing or malformed. Because a deploy rebuilds the
+same image with the same settings, rolling back does not bring Hermes back: fix or remove the client's settings and
+deploy again.
 
 The env file lives at `/etc/yggdrasil/<environment>/hermes-api.env` and is never committed. Secrets are
 runtime variables, never Docker build arguments.
