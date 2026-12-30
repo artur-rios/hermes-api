@@ -60,7 +60,7 @@ them.
 | **OpenTelemetry.Extensions.Hosting** | `1.22.0` | Web API | Metrics collection. |
 | **OpenTelemetry.Instrumentation.AspNetCore** | `1.22.0` | Web API | Request metrics. |
 | **OpenTelemetry.Instrumentation.Http** | `1.22.0` | Web API | Outbound call metrics. |
-| **OpenTelemetry.Exporter.Prometheus.AspNetCore** | `1.20.1-beta.1` | Web API | Serves the metrics for a Prometheus scrape. This exporter has no stable release. |
+| **OpenTelemetry.Exporter.Prometheus.AspNetCore** | `1.22.0-beta.1` | Web API | Serves the metrics for a Prometheus scrape. This exporter has no stable release. |
 
 Rate limit counters are written in the project and use no library: the limits count only messages
 that pass validation and the recipient policy, which the framework's request-level limiter cannot
@@ -141,7 +141,7 @@ canonical list of the tools and versions.
 | Metrics | OpenTelemetry.Extensions.Hosting | `1.22.0` |
 | Metrics | OpenTelemetry.Instrumentation.AspNetCore | `1.22.0` |
 | Metrics | OpenTelemetry.Instrumentation.Http | `1.22.0` |
-| Metrics | OpenTelemetry.Exporter.Prometheus.AspNetCore | `1.20.1-beta.1` |
+| Metrics | OpenTelemetry.Exporter.Prometheus.AspNetCore | `1.22.0-beta.1` |
 | External | Mailgun API | `v3` |
 | External | Cloudflare Turnstile | Hosted service, unversioned |
 | Testing | xunit.v3.mtp-off | `4.0.4` |

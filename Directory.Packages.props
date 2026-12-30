@@ -24,10 +24,12 @@
 
   <!--
     The exporter is a pre-release because OpenTelemetry has never shipped a stable one. The four are
-    released together and kept on the same line.
+    released together and kept on the same line: the exporter's pre-release carries the SDK's version
+    (1.22.0-beta.1 for 1.22.0). Renovate does not move a pre-release to the next line, so move the
+    exporter by hand when it moves the other three.
   -->
   <ItemGroup>
-    <PackageVersion Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.20.1-beta.1" />
+    <PackageVersion Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.22.0-beta.1" />
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.22.0" />
