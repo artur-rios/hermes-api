@@ -32,8 +32,8 @@ them.
 
 | Concern | Choice | Notes |
 | --- | --- | --- |
-| Runtime / framework | **.NET 10** (`net10.0`), ASP.NET Core | The runtime image is `aspnet:10.0.13`, pinned by digest. |
-| SDK | **.NET SDK 10.0** | `global.json` asks for `10.0.113` with `latestFeature` roll-forward. The build image is `sdk:10.0.402`, pinned by digest. |
+| Runtime / framework | **.NET 10** (`net10.0`), ASP.NET Core | The runtime image is `aspnet:10.0.16`, pinned by digest. |
+| SDK | **.NET SDK 10.0** | `global.json` asks for `10.0.405` with `latestFeature` roll-forward. The build image is `sdk:10.0.405`, pinned by digest. |
 | Language | **C#** | Tracks the framework's default language version. |
 | Language features | `Nullable` and `ImplicitUsings` enabled, warnings as errors | Applied to every project through shared build properties. |
 | Package versions | Central package management with transitive pinning | One `Directory.Packages.props` decides every version. |
@@ -46,21 +46,21 @@ them.
 
 | Package | Version | Used by | Role |
 | --- | --- | --- | --- |
-| **ArturRios.Messaging** | `1.5.0` | Web API | Delivery through Mailgun. This is the first release with a per-message sender and reply-to. |
-| **ArturRios.Util** | `2.1.0` | Web API | The `DataOutput` result model. |
-| **ArturRios.Util.WebApi** | `5.1.0` | Web API | Mapping results to HTTP responses, and shared ASP.NET Core wiring. |
+| **ArturRios.Messaging** | `1.5.3` | Web API | Delivery through Mailgun. `1.5.0` was the first release with a per-message sender and reply-to. |
+| **ArturRios.Util** | `2.3.2` | Web API | The `DataOutput` result model. |
+| **ArturRios.Util.WebApi** | `6.0.3` | Web API | Mapping results to HTTP responses, and shared ASP.NET Core wiring. |
 
 ### 3.2 Third-party
 
 | Package | Version | Used by | Role |
 | --- | --- | --- | --- |
 | **FluentValidation** | `12.2.0` | Web API | Request validation. |
-| **Serilog** | `4.4.0` | Web API | Structured logging. |
+| **Serilog** | `4.4.2` | Web API | Structured logging. |
 | **Serilog.AspNetCore** | `10.0.0` | Web API | Serilog integration with ASP.NET Core. |
-| **OpenTelemetry.Extensions.Hosting** | `1.19.1` | Web API | Metrics collection. |
-| **OpenTelemetry.Instrumentation.AspNetCore** | `1.19.0` | Web API | Request metrics. |
-| **OpenTelemetry.Instrumentation.Http** | `1.19.0` | Web API | Outbound call metrics. |
-| **OpenTelemetry.Exporter.Prometheus.AspNetCore** | `1.19.1-beta.1` | Web API | Serves the metrics for a Prometheus scrape. This exporter has no stable release. |
+| **OpenTelemetry.Extensions.Hosting** | `1.22.0` | Web API | Metrics collection. |
+| **OpenTelemetry.Instrumentation.AspNetCore** | `1.22.0` | Web API | Request metrics. |
+| **OpenTelemetry.Instrumentation.Http** | `1.22.0` | Web API | Outbound call metrics. |
+| **OpenTelemetry.Exporter.Prometheus.AspNetCore** | `1.20.1-beta.1` | Web API | Serves the metrics for a Prometheus scrape. This exporter has no stable release. |
 
 Rate limit counters are written in the project and use no library: the limits count only messages
 that pass validation and the recipient policy, which the framework's request-level limiter cannot
@@ -73,11 +73,11 @@ see.
 | Concern | Technology | Version | How it is used |
 | --- | --- | --- | --- |
 | Input validation | FluentValidation | `12.2.0` | One validator for the send request. |
-| Logging | Serilog | `4.4.0` | Structured JSON to the console. |
+| Logging | Serilog | `4.4.2` | Structured JSON to the console. |
 | Authentication | Project code | — | Per-client API keys sent as a bearer token and compared as SHA-256 hashes in constant time. |
-| Error / result model | ArturRios.Util | `2.1.0` | Handlers return `DataOutput` rather than throwing. |
+| Error / result model | ArturRios.Util | `2.3.2` | Handlers return `DataOutput` rather than throwing. |
 | Configuration | Environment variables | — | Read at startup through the ASP.NET Core configuration system. |
-| Metrics | OpenTelemetry | `1.19.1` | Exposed for Prometheus on an internal port. |
+| Metrics | OpenTelemetry | `1.22.0` | Exposed for Prometheus on an internal port. |
 
 There is no Swagger or OpenAPI document. The contract of the single endpoint is defined in the
 [System Requirements Document](System%20Requirements%20Document.md).
@@ -113,11 +113,11 @@ canonical list of the tools and versions.
 
 | Concern | Technology | Version | How it is used |
 | --- | --- | --- | --- |
-| Test framework | xunit.v3.mtp-off | `4.0.2` | Unit and functional tests. |
-| Test runner | xunit.runner.visualstudio | `4.0.1` | Runs the tests through `dotnet test`. |
-| Test SDK | Microsoft.NET.Test.Sdk | `18.11.0` | Test host. |
-| Coverage | coverlet.collector | `10.1.0` | Collects line coverage for the floor. |
-| Test helpers | ArturRios.Util.Test | `5.0.0` | Category attributes and the functional base class. |
+| Test framework | xunit.v3.mtp-off | `4.0.4` | Unit and functional tests. |
+| Test runner | xunit.runner.visualstudio | `4.0.2` | Runs the tests through `dotnet test`. |
+| Test SDK | Microsoft.NET.Test.Sdk | `18.13.0` | Test host. |
+| Coverage | coverlet.collector | `10.1.1` | Collects line coverage for the floor. |
+| Test helpers | ArturRios.Util.Test | `6.1.3` | Category attributes and the functional base class. |
 | Mocking / test doubles | Moq | `4.21.0` | The only mocking library. |
 | Test data generation | Bogus | `35.6.5` | Generated test data instead of large literals. |
 
@@ -128,27 +128,27 @@ canonical list of the tools and versions.
 | Category | Package / Tool | Version |
 | --- | --- | --- |
 | Platform | .NET | `10.0` |
-| Platform | ASP.NET Core runtime image | `10.0.13` |
-| Platform | .NET SDK in `global.json` | `10.0.113` |
-| Platform | .NET SDK build image | `10.0.402` |
+| Platform | ASP.NET Core runtime image | `10.0.16` |
+| Platform | .NET SDK in `global.json` | `10.0.405` |
+| Platform | .NET SDK build image | `10.0.405` |
 | Language | C# | Framework default |
-| First-party | ArturRios.Messaging | `1.5.0` |
-| First-party | ArturRios.Util | `2.1.0` |
-| First-party | ArturRios.Util.WebApi | `5.1.0` |
+| First-party | ArturRios.Messaging | `1.5.3` |
+| First-party | ArturRios.Util | `2.3.2` |
+| First-party | ArturRios.Util.WebApi | `6.0.3` |
 | Validation | FluentValidation | `12.2.0` |
-| Logging | Serilog | `4.4.0` |
+| Logging | Serilog | `4.4.2` |
 | Logging | Serilog.AspNetCore | `10.0.0` |
-| Metrics | OpenTelemetry.Extensions.Hosting | `1.19.1` |
-| Metrics | OpenTelemetry.Instrumentation.AspNetCore | `1.19.0` |
-| Metrics | OpenTelemetry.Instrumentation.Http | `1.19.0` |
-| Metrics | OpenTelemetry.Exporter.Prometheus.AspNetCore | `1.19.1-beta.1` |
+| Metrics | OpenTelemetry.Extensions.Hosting | `1.22.0` |
+| Metrics | OpenTelemetry.Instrumentation.AspNetCore | `1.22.0` |
+| Metrics | OpenTelemetry.Instrumentation.Http | `1.22.0` |
+| Metrics | OpenTelemetry.Exporter.Prometheus.AspNetCore | `1.20.1-beta.1` |
 | External | Mailgun API | `v3` |
 | External | Cloudflare Turnstile | Hosted service, unversioned |
-| Testing | xunit.v3.mtp-off | `4.0.2` |
-| Testing | xunit.runner.visualstudio | `4.0.1` |
-| Testing | Microsoft.NET.Test.Sdk | `18.11.0` |
-| Testing | coverlet.collector | `10.1.0` |
-| Testing | ArturRios.Util.Test | `5.0.0` |
+| Testing | xunit.v3.mtp-off | `4.0.4` |
+| Testing | xunit.runner.visualstudio | `4.0.2` |
+| Testing | Microsoft.NET.Test.Sdk | `18.13.0` |
+| Testing | coverlet.collector | `10.1.1` |
+| Testing | ArturRios.Util.Test | `6.1.3` |
 | Testing | Moq | `4.21.0` |
 | Testing | Bogus | `35.6.5` |
 | Integration testing | Vitest, in the personal page | Latest stable at implementation time |
